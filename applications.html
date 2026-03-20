@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Applications — JobHunt</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">💼 JobHunt</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="jobs.html">Jobs</a></li>
+    <li><a href="applications.html" class="active">My Applications</a></li>
+    <li><a href="login.html" id="auth-link">Login</a></li>
+  </ul>
+</nav>
+
+<section class="section">
+  <h2 class="section-title">My Applications</h2>
+  <div id="app-container"></div>
+</section>
+
+<footer class="footer"><p>© 2025 JobHunt. Built by Madhankumar M</p></footer>
+
+<script src="js/jobs-data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  const user = JSON.parse(localStorage.getItem('jp_user') || 'null');
+  const container = document.getElementById('app-container');
+
+  if (!user) {
+    container.innerHTML = `<div class="empty-state">
+      <p>Please login to view your applications.</p>
+      <a href="login.html" class="btn-primary">Login</a>
+    </div>`;
+  } else {
+    const applications = JSON.parse(localStorage.getItem(`jp_apps_${user.email}`) || '[]');
+    if (applications.length === 0) {
+      container.innerHTML = `<div class="empty-state">
+        <p>You haven't applied to any jobs yet.</p>
+        <a href="jobs.html" class="btn-primary">Browse Jobs</a>
+      </div>`;
+    } else {
+      container.innerHTML = `
+        <p class="result-count">${applications.length} application(s) submitted</p>
+        <div class="app-list">
+          ${applications.map((app, i) => `
+            <div class="app-card">
+              <div class="app-info">
+                <h3>${app.jobTitle}</h3>
+                <p>${app.company} · ${app.location}</p>
+                <p class="app-date">Applied on: ${app.appliedOn}</p>
+              </div>
+              <div>
+                <span class="status-badge status-${app.status.toLowerCase()}">${app.status}</span>
+                <button class="btn-danger" onclick="withdrawApp(${i})">Withdraw</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+  }
+
+  function withdrawApp(index) {
+    if (!confirm('Withdraw this application?')) return;
+    const apps = JSON.parse(localStorage.getItem(`jp_apps_${user.email}`) || '[]');
+    apps.splice(index, 1);
+    localStorage.setItem(`jp_apps_${user.email}`, JSON.stringify(apps));
+    location.reload();
+  }
+
+  updateAuthLink();
+</script>
+</body>
+</html>
